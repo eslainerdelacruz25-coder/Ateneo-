@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { exploreApi } from '../services/api';
 import { ExternalBookCard } from './ExternalBookCard';
-import { BookOpenIcon, CompassIcon, SearchIcon } from './Icons';
+import { BookOpenIcon, CompassIcon, LoaderIcon, SearchIcon } from './Icons';
+import { WebSearchLoader } from './WebSearchLoader';
 
 const SUGGESTED_QUERIES = [
   'Don Quijote',
@@ -133,7 +134,7 @@ export function ExploreView({
           )}
 
           <button type="submit" className="btn btn--primary" disabled={loading}>
-            <SearchIcon size={14} />
+            {loading ? <LoaderIcon size={15} /> : <SearchIcon size={14} />}
             {loading ? 'Buscando...' : 'Buscar'}
           </button>
         </form>
@@ -162,11 +163,7 @@ export function ExploreView({
       )}
 
       {loading ? (
-        <div className="empty-state">
-          <CompassIcon size={24} />
-          <h3>Consultando bibliotecas digitales...</h3>
-          <p>Buscando ediciones en Project Gutenberg y Open Library para «{activeQuery}».</p>
-        </div>
+        <WebSearchLoader key={`${activeQuery}-${source}-${language}`} query={activeQuery} source={source} />
       ) : !activeQuery ? (
         <div className="empty-state">
           <CompassIcon size={26} />

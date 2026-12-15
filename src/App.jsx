@@ -18,6 +18,7 @@ import {
   CompassIcon,
   DownloadIcon,
   GridIcon,
+  LoaderIcon,
   MoonIcon,
   PaletteIcon,
   PanelLeftIcon,
@@ -32,6 +33,7 @@ import {
 import { SettingsModal } from './components/SettingsModal';
 import { StatsBar } from './components/StatsBar';
 import { StockModal } from './components/StockModal';
+import { WebSearchLoader } from './components/WebSearchLoader';
 import { booksApi, categoriesApi, exploreApi, healthApi, settingsApi } from './services/api';
 import { exportBooksToCsv } from './utils/exportCsv';
 
@@ -948,15 +950,17 @@ export default function App() {
                     <div className="web-fallback-banner">
                       <div className="web-fallback-banner__copy">
                         <span className="eyebrow-tag">
-                          <CompassIcon size={12} />
-                          Búsqueda automática en la web
+                          {isWebFallbackLoading ? <LoaderIcon size={12} /> : <CompassIcon size={12} />}
+                          {isWebFallbackLoading
+                            ? 'Buscando en la web...'
+                            : 'Búsqueda automática en la web'}
                         </span>
                         <p>
                           <strong>«{trimmedBookQuery}»</strong> no está en tu catálogo local.
                           {isWebFallbackLoading
-                            ? ' Buscando automáticamente en Project Gutenberg y Open Library...'
+                            ? ' Consultando bibliotecas digitales...'
                             : webFallback.results.length > 0
-                              ? ` Encontramos ${webFallback.results.length} obra(s) en la web listas para leer o guardar.`
+                              ? ` Encontramos ${webFallback.results.length} obra(s) en la web, listas para leer o guardar.`
                               : ' No se encontraron resultados en la web para esta búsqueda.'}
                         </p>
                       </div>
@@ -981,11 +985,7 @@ export default function App() {
                     </div>
 
                     {isWebFallbackLoading ? (
-                      <div className="empty-state">
-                        <CompassIcon size={26} />
-                        <h3>Buscando «{trimmedBookQuery}» en la web...</h3>
-                        <p>Consultando ediciones digitales y portadas en Project Gutenberg y Open Library.</p>
-                      </div>
+                      <WebSearchLoader key={trimmedBookQuery} query={trimmedBookQuery} source="all" />
                     ) : webFallback.error ? (
                       <div className="empty-state">
                         <p className="form-error">{webFallback.error}</p>
